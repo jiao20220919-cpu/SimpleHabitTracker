@@ -12,11 +12,11 @@ import androidx.room.Room
 import com.simplehabit.tracker.data.HabitDatabase
 import com.simplehabit.tracker.repository.HabitRepository
 import com.simplehabit.tracker.ui.screens.HomeScreen
-import com.simplehabit.tracker.ui.theme.SimpleHabitTrackerTheme
 import com.simplehabit.tracker.viewmodel.HabitViewModel
 import com.simplehabit.tracker.viewmodel.HabitViewModelFactory
 
 class MainActivity : ComponentActivity() {
+
     private val database by lazy {
         Room.databaseBuilder(
             applicationContext,
@@ -24,21 +24,23 @@ class MainActivity : ComponentActivity() {
             "habit_database"
         ).build()
     }
-    private val repository by lazy { HabitRepository(database.habitDao(), database.habitLogDao()) }
-    private val viewModel by lazy {
-        viewModel<HabitViewModel>(
-            factory = HabitViewModelFactory(repository)
-        )
+
+    private val repository by lazy {
+        HabitRepository(database.habitDao(), database.habitLogDao())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            setContent {
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            HomeScreen(viewModel)
-
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val viewModel: HabitViewModel = viewModel(
+                        factory = HabitViewModelFactory(repository)
+                    )
+                    HomeScreen(viewModel)
                 }
             }
         }
